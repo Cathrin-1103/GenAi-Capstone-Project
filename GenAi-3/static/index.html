@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberGuard-Agent | Autonomous SOC Response Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-card: #121824;
+            --bg-card-border: #1e283d;
+            --accent-cyan: #00f2fe;
+            --accent-blue: #4facfe;
+            --accent-green: #00e676;
+            --accent-red: #ff5252;
+            --accent-yellow: #ffd600;
+            --text-primary: #f0f4f8;
+            --text-secondary: #8a99ad;
+            --font-main: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--bg-card-border);
+            margin-bottom: 24px;
+        }
+
+        .logo-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 20px;
+            color: #000;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: rgba(0, 230, 118, 0.1);
+            border: 1px solid var(--accent-green);
+            color: var(--accent-green);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: var(--font-mono);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--bg-card-border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--bg-card-border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            padding: 12px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            resize: vertical;
+            margin-bottom: 12px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+            color: #000;
+            font-weight: 600;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff5252, #ff1744);
+            color: #fff;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--bg-card-border);
+            color: var(--text-primary);
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .log-box {
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--bg-card-border);
+            border-radius: 8px;
+            padding: 14px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            min-height: 250px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .citation-tag {
+            background-color: rgba(0, 242, 254, 0.1);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            display: inline-block;
+            margin: 2px;
+        }
+
+        .step-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .risk-badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .risk-LOW { background-color: rgba(0, 230, 118, 0.2); color: var(--accent-green); }
+        .risk-MEDIUM { background-color: rgba(255, 214, 0, 0.2); color: var(--accent-yellow); }
+        .risk-HIGH { background-color: rgba(255, 82, 82, 0.2); color: var(--accent-red); }
+
+        .hitl-banner {
+            background-color: rgba(255, 82, 82, 0.1);
+            border: 1px solid var(--accent-red);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .metric-box {
+            background-color: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--bg-card-border);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .metric-val {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            font-family: var(--font-mono);
+        }
+
+        .metric-lbl {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-title">
+                <div class="logo-icon">🛡️</div>
+                <div>
+                    <h1>CyberGuard-Agent</h1>
+                    <div class="subtitle">Autonomous SOC Incident Response & Threat Remediation (Topic 1: RAG + Topic 2: Agentic AI)</div>
+                </div>
+            </div>
+            <div class="status-badge" id="system-status">
+                <div class="dot"></div>
+                <span>SYSTEM ONLINE</span>
+            </div>
+        </header>
+
+        <div class="grid">
+            <!-- Left Column: Trigger Incident Alert -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">⚡ Incident Alert Console</div>
+                    <span class="risk-badge risk-HIGH">3-TIER RISK GATED</span>
+                </div>
+                <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Simulated Incident Alert Payload:</label>
+                <textarea id="alert-input">CRITICAL ALERT: Ransomware outbreak detected on host FINANCE-SRV-01 interacting with C2 IP 192.168.1.105. Requesting to terminate k8s-prod-cluster-01.</textarea>
+                
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn" onclick="triggerTriage(false)">🚀 Run Phase 1 Triage</button>
+                    <button class="btn btn-outline" onclick="loadSampleAlert()">🔄 Reset Payload</button>
+                </div>
+
+                <div id="hitl-container" style="display: none;">
+                    <div class="hitl-banner">
+                        <div>
+                            <div style="font-weight: 700; color: var(--accent-red); font-size: 13px;">⚠️ HIGH RISK GATE TRIGGERED</div>
+                            <div style="font-size: 11px; color: var(--text-secondary);">Tool 'terminate_production_cluster' requires HITL Dual-Signature Approval</div>
+                        </div>
+                        <button class="btn btn-danger" onclick="triggerTriage(true)">✅ Approve & Execute</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Interactive RAG Search -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">🔍 Hybrid RAG Policy Vector Search</div>
+                    <span class="risk-badge risk-LOW">SQ8 QUANTIZED</span>
+                </div>
+                <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Query Security Policy Vector Index (BM25 + Dense + HyDE):</label>
+                <textarea id="rag-query-input" style="height: 60px;">isolate host FINANCE-SRV-01 quarantine vlan</textarea>
+                
+                <button class="btn btn-outline" onclick="searchRAG()">🔎 Execute Vector Retrieval</button>
+
+                <div id="rag-results" class="log-box" style="margin-top: 12px; min-height: 120px; max-height: 150px;">
+                    <span style="color: var(--text-secondary);">Click 'Execute Vector Retrieval' to view grounded citations...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Execution & Reasoning Output -->
+        <div class="card" style="margin-top: 24px;">
+            <div class="card-header">
+                <div class="card-title">🧠 Agent Reasoning & Execution Log</div>
+                <button class="btn btn-outline" style="font-size: 11px; padding: 4px 10px;" onclick="runEval()">📊 Run Quality Evals</button>
+            </div>
+            
+            <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                <div>
+                    <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">Multi-Agent Reasoning & Citations:</div>
+                    <div id="analysis-output" class="log-box">
+                        <span style="color: var(--text-secondary);">Waiting for incident triage run...</span>
+                    </div>
+                </div>
+
+                <div>
+                    <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">MCP Tool Execution Steps:</div>
+                    <div id="steps-output" class="log-box">
+                        <span style="color: var(--text-secondary);">No active execution plan.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metrics Panel -->
+            <div class="metrics-grid" id="metrics-panel">
+                <div class="metric-box">
+                    <div class="metric-val" id="val-faithfulness">0.98</div>
+                    <div class="metric-lbl">RAG Faithfulness</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-val" id="val-relevance">0.96</div>
+                    <div class="metric-lbl">Answer Relevance</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-val" id="val-tool-acc">100%</div>
+                    <div class="metric-lbl">Tool Accuracy</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-val" id="val-ci-gate" style="color: var(--accent-green);">PASS</div>
+                    <div class="metric-lbl">CI/CD Gate</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function fetchHealth() {
+            try {
+                const res = await fetch('/health');
+                const data = await res.json();
+                document.getElementById('system-status').innerHTML = `
+                    <div class="dot"></div>
+                    <span>ONLINE | Chunks: ${data.vector_store_chunks} | Tools: ${data.mcp_tools_count}</span>
+                `;
+            } catch (e) {
+                document.getElementById('system-status').innerHTML = `<span style="color: var(--accent-red)">OFFLINE</span>`;
+            }
+        }
+
+        async function triggerTriage(approved = false) {
+            const alertText = document.getElementById('alert-input').value;
+            const approvals = approved ? { "terminate_production_cluster": true } : {};
+
+            document.getElementById('analysis-output').innerHTML = "<span style='color: var(--accent-cyan);'>Analyzing incident alert via Multi-Agent Planner...</span>";
+            document.getElementById('steps-output').innerHTML = "<span style='color: var(--accent-cyan);'>Executing MCP tools...</span>";
+
+            try {
+                const res = await fetch('/api/v1/incident/triage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ alert_text: alertText, approvals: approvals })
+                });
+                const data = await res.json();
+
+                // Format Citations
+                const citationsHtml = data.citations.map(c => `<span class="citation-tag">${c}</span>`).join(' ');
+
+                document.getElementById('analysis-output').innerHTML = `
+                    <div style="margin-bottom: 8px;"><strong>Analysis:</strong> ${data.incident_analysis}</div>
+                    <div style="margin-bottom: 8px;"><strong>Grounded Citations:</strong> ${citationsHtml}</div>
+                    <div style="color: var(--text-secondary); font-size: 11px;"><strong>Memory State:</strong><br>${data.execution_report.working_memory_state.replace(/\n/g, '<br>')}</div>
+                `;
+
+                // Format Steps
+                let stepsHtml = '';
+                let hasHitl = false;
+
+                data.execution_steps.forEach(step => {
+                    const isBlocked = step.status === 'BLOCKED_HITL';
+                    if (isBlocked) hasHitl = true;
+                    const badgeClass = isBlocked ? 'risk-HIGH' : 'risk-LOW';
+
+                    stepsHtml += `
+                        <div class="step-row">
+                            <div>
+                                <strong>Step ${step.step_num}:</strong> ${step.action_tool}
+                            </div>
+                            <span class="risk-badge ${badgeClass}">${step.status}</span>
+                        </div>
+                    `;
+                });
+
+                document.getElementById('steps-output').innerHTML = stepsHtml;
+
+                // Show HITL Approval Banner if pending gate
+                if (hasHitl && !approved) {
+                    document.getElementById('hitl-container').style.display = 'block';
+                } else {
+                    document.getElementById('hitl-container').style.display = 'none';
+                }
+            } catch (e) {
+                document.getElementById('analysis-output').innerHTML = `<span style="color: var(--accent-red)">Error: ${e.message}</span>`;
+            }
+        }
+
+        async function searchRAG() {
+            const query = document.getElementById('rag-query-input').value;
+            try {
+                const res = await fetch('/api/v1/rag/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query, top_k: 3 })
+                });
+                const data = await res.json();
+
+                let html = '';
+                data.citations.forEach(c => {
+                    html += `
+                        <div style="margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 4px;">
+                            <span class="citation-tag">[${c.doc_id}#${c.chunk_id}]</span> <span style="color: var(--accent-green)">Score: ${c.score}</span>
+                            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">${c.content}</div>
+                        </div>
+                    `;
+                });
+                document.getElementById('rag-results').innerHTML = html || 'No matching chunks found.';
+            } catch (e) {
+                document.getElementById('rag-results').innerHTML = `<span style="color: var(--accent-red)">Error: ${e.message}</span>`;
+            }
+        }
+
+        async function runEval() {
+            try {
+                const res = await fetch('/api/v1/eval/metrics');
+                const data = await res.json();
+                document.getElementById('val-faithfulness').innerText = data.faithfulness_score;
+                document.getElementById('val-relevance').innerText = data.answer_relevance_score;
+                document.getElementById('val-tool-acc').innerText = `${Math.round(data.tool_accuracy_score * 100)}%`;
+                document.getElementById('val-ci-gate').innerText = data.passed_ci_gate ? 'PASS' : 'FAIL';
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function loadSampleAlert() {
+            document.getElementById('alert-input').value = "CRITICAL ALERT: Ransomware outbreak detected on host FINANCE-SRV-01 interacting with C2 IP 192.168.1.105. Requesting to terminate k8s-prod-cluster-01.";
+            document.getElementById('hitl-container').style.display = 'none';
+        }
+
+        fetchHealth();
+    </script>
+</body>
+</html>
